@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 
@@ -398,7 +399,7 @@ def _write_fake_transcript(home_dir: Path, workspace: Path, content_blocks):
     is how the missing-colon bug stayed invisible: the helper and the lookup
     agreed with each other and both disagreed with the filesystem."""
     resolved = str(workspace.resolve().absolute())
-    mangled = resolved.replace("\\", "-").replace("/", "-").replace(":", "-")
+    mangled = re.sub(r"[^A-Za-z0-9]", "-", resolved)
     project_dir = home_dir / ".claude" / "projects" / mangled
     project_dir.mkdir(parents=True, exist_ok=True)
     transcript = project_dir / "session.jsonl"
@@ -542,10 +543,16 @@ def test_session_transcript_dir_matches_real_claude_code_layout(monkeypatch, tmp
          "C--06-PROJECTS-trial-study-notes-automation-redesigned"),
         ("/mnt/c/06-PROJECTS/trial/study-notes-automation-redesigned",
          "-mnt-c-06-PROJECTS-trial-study-notes-automation-redesigned"),
+        # Spaces, dots and underscores also become "-" (observed on disk).
+        (r"G:\My Drive\Projects\automation\study-notes-automation\state\workspace\Physics-Ch1-Force-and-Laws-of-Motion",
+         "G--My-Drive-Projects-automation-study-notes-automation-state-workspace-Physics-Ch1-Force-and-Laws-of-Motion"),
+        (r"C:\Users\Admin\AppData\Local\Claude-Data\anthropicpbc.claude_fnn82j28hfe8t",
+         "C--Users-Admin-AppData-Local-Claude-Data-anthropicpbc-claude-fnn82j28hfe8t"),
     ]
 
+    from src.claude_cli_subprocess.stage2_cli import _mangle_project_dir
     for raw_path, expected_dir in cases:
-        mangled = (raw_path.replace("\\", "-").replace("/", "-").replace(":", "-"))
+        mangled = _mangle_project_dir(raw_path)
         assert mangled == expected_dir, (
             f"path mangling drifted from Claude Code's real layout for {raw_path}")
 
@@ -1131,3 +1138,23 @@ def test_run_stage2_chapter_attempts_auto_apply_when_enabled(monkeypatch, mock_d
     assert result == EXIT_OK
     mock_apply.assert_called_once()
     assert (target / config.MARKER).exists()  # a failed/successful fix attempt never blocks the chapter
+
+
+def test_cli_prompt_requires_web_search_only_when_enrichment_enabled(monkeypatch, tmp_path):
+    """A live run had WebSearch granted but never used it: the skill text only
+    says to search "when the tools are available". The invocation prompt now
+    requires at least one search per chapter -- but only when the tools are
+    actually granted, or the requirement would be impossible to meet."""
+    from src.claude_cli_subprocess import stage2_cli
+    target, docx = tmp_path / "Ch", tmp_path / "Ch" / "Ch.docx"
+
+    monkeypatch.setattr(stage2_cli.config, "ENABLE_WEB_ENRICHMENT", True)
+    on = stage2_cli.build_cli_prompt(target, docx)
+    assert "at least one web search per chapter" in on
+    assert "ToolSearch" in on
+    for d in stage2_cli.config.WEB_SEARCH_ALLOWED_DOMAINS:
+        assert d in on
+
+    monkeypatch.setattr(stage2_cli.config, "ENABLE_WEB_ENRICHMENT", False)
+    assert "web search" not in stage2_cli.build_cli_prompt(target, docx)
+    assert "web search" not in stage2_cli.build_cli_prompt(target, docx, resume=True)

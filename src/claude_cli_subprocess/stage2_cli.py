@@ -57,6 +57,17 @@ from src.common.skill_retro import (
 )
 
 
+def _mangle_project_dir(resolved: str) -> str:
+    r"""Claude Code's transcript folder name for a cwd: EVERY character that is
+    not an ASCII letter or digit becomes "-" -- separators, the drive colon,
+    and also spaces, dots and underscores. Confirmed on disk:
+    "G:\My Drive\Projects\..." -> "G--My-Drive-Projects-...", and
+    "...\anthropicpbc.claude_fnn82j28hfe8t" -> "...-anthropicpbc-claude-fnn82j28hfe8t".
+    Mapping only separators and the colon left the space in "My Drive", so the
+    lookup missed every workspace under Google Drive."""
+    return re.sub(r"[^A-Za-z0-9]", "-", resolved)
+
+
 def _latest_session_transcript(workspace: Path) -> Path:
     """Locate the newest local Claude Code session transcript JSONL for a
     given subprocess cwd (workspace). Claude Code names each project's
@@ -85,7 +96,7 @@ def _latest_session_transcript(workspace: Path) -> Path:
     is a no-op and a leading "/" still becomes a leading "-".
     """
     resolved = str(workspace.resolve().absolute())
-    mangled = resolved.replace("\\", "-").replace("/", "-").replace(":", "-")
+    mangled = _mangle_project_dir(resolved)
     project_dir = Path.home() / ".claude" / "projects" / mangled
     if not project_dir.is_dir():
         return None
@@ -518,6 +529,13 @@ def build_cli_prompt(target_dir: Path, expected_docx: Path, resume: bool = False
 
     transcripts_dir = target_dir / config.TRANSCRIPTS_DIR
     sup_dir = target_dir / config.SUP_DIR
+    web_line = ""
+    if getattr(config, 'ENABLE_WEB_ENRICHMENT', False):
+        web_line = (
+            "\n\nRun at least one web search per chapter (WebSearch, limited to: "
+            f"{', '.join(config.WEB_SEARCH_ALLOWED_DOMAINS)}). If WebSearch is listed as a "
+            "deferred tool, load it with ToolSearch first. Web results enrich topics the "
+            "transcripts teach; they never add scope.")
     return f"""/study-notes
 
 Generate ONE chapter's print-ready study-notes .docx, fully unattended -- do not pause for
@@ -536,7 +554,7 @@ Infer the subject (Physics / Chemistry / Maths) and chapter name from the conten
 
 Save the final .docx to exactly this path: {expected_docx}
 
-Make reasonable assumptions where inputs are ambiguous and proceed to completion."""
+Make reasonable assumptions where inputs are ambiguous and proceed to completion.{web_line}"""
 
 
 def run_claude_cli(target_dir: Path, prompt: str, resume_session_id: str = None, workspace_override: Path = None, timeout_seconds: int = None) -> dict:

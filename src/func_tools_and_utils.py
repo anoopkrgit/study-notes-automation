@@ -478,6 +478,39 @@ _WINDOWS_BUILTIN_COMMANDS = {"ls", "cat", "cp", "mv", "mkdir"}
 _IS_WINDOWS = platform.system() == "Windows"
 
 
+def is_wsl() -> bool:
+    """True when running inside WSL (Linux kernel built by Microsoft)."""
+    if platform.system() != "Linux":
+        return False
+    try:
+        return "microsoft" in Path("/proc/version").read_text(encoding="utf-8").lower()
+    except OSError:
+        return False
+
+
+def word_available() -> bool:
+    """True if Microsoft Word is installed and scriptable over COM -- natively
+    on Windows, or on the Windows host from inside WSL via powershell.exe.
+    Mirrors the detection in the skill's tools/docx2pdf.py, which uses Word
+    for the layout-QA PDF and LibreOffice only as the fallback."""
+    if _IS_WINDOWS:
+        ps = shutil.which("powershell.exe") or shutil.which("powershell")
+    elif is_wsl():
+        ps = shutil.which("powershell.exe")
+    else:
+        return False
+    if not ps:
+        return False
+    try:
+        r = subprocess.run(
+            [ps, "-NoProfile", "-NonInteractive", "-Command",
+             "if ([type]::GetTypeFromProgID('Word.Application')) { 'yes' } else { 'no' }"],
+            capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return r.returncode == 0 and r.stdout.strip().endswith("yes")
+
+
 def _run_windows_builtin(args: list, cwd: str) -> str:
     """Emulate the handful of Unix coreutils (ls/cat/cp/mv/mkdir) that have no
     executable on native Windows, using pure Python so tool_bash works there.

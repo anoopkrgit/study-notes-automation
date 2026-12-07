@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT_DIR / "config"))
 sys.path.insert(0, str(ROOT_DIR))
 
 import settings as config
-from src.func_tools_and_utils import logger, EXIT_OK, EXIT_FATAL
+from src.func_tools_and_utils import logger, EXIT_OK, EXIT_FATAL, word_available
 from src.direct_api.stage1_api import run_assemble
 from src.agents.dispatch import generate_notes as run_generate
 
@@ -61,6 +61,13 @@ def run_doctor():
     for tool in ("node", "soffice", "pdftoppm", "python3", "python"):
         path = shutil.which(tool)
         logger.info(f"  - Command '{tool}': {'[AVAILABLE]' if path else '[NOT FOUND]'}")
+    # The skill's qa.py --pdf (tools/docx2pdf.py) renders with Microsoft Word
+    # when it is installed and uses LibreOffice only as the fallback.
+    word = word_available()
+    engine = ("Microsoft Word" if word else
+              "LibreOffice (Word not found)" if shutil.which("soffice") else
+              "NONE -- install Microsoft Word or LibreOffice")
+    logger.info(f"  - PDF engine for layout QA: {engine}")
 
     # 5. Node "docx" package (the library the generator's Node.js build
     # script uses to actually produce the .docx file -- see the skill's

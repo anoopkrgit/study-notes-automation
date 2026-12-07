@@ -7,8 +7,37 @@ whole folder exists as a third, alternative implementation).
 """
 
 import os
+import platform
 import re
+import sys
 from pathlib import Path
+
+PYTHON_SHIM_DIRNAME = ".python-shim"
+
+
+def ensure_python_shims(workspace: Path) -> Path:
+    """Write `python3` and `python` shell shims into <workspace>/.python-shim
+    that exec THIS process's interpreter (sys.executable), and return that dir.
+
+    WHY (native Windows only): the skill's pipeline runs `python3 $S/tools/...`
+    through Claude Code's Bash tool (Git Bash), and config.CLAUDE_ALLOWED_TOOLS
+    grants `Bash(python3 *)`. On Windows `python3` is frequently the Microsoft
+    Store placeholder in WindowsApps, which only prints "Python was not found"
+    -- or an unrelated interpreter without the pipeline's deps. Same defect
+    class as CLAUDE.md's "never hardcode python3" rule, but here the command
+    string is the skill's, so the fix is to make `python3` resolve correctly
+    rather than to rewrite it. Git Bash runs an extensionless file with a
+    shebang, so a two-line sh script is enough; verified in a live `claude -p`
+    session (`python3 --version` -> the pipeline's 3.12).
+    """
+    bindir = Path(workspace) / PYTHON_SHIM_DIRNAME
+    bindir.mkdir(parents=True, exist_ok=True)
+    body = '#!/bin/sh\nexec "%s" "$@"\n' % Path(sys.executable).as_posix()
+    for name in ("python3", "python"):
+        shim = bindir / name
+        if not shim.exists() or shim.read_text(encoding="utf-8") != body:
+            shim.write_text(body, encoding="utf-8", newline="\n")
+    return bindir
 
 
 def build_claude_env(extra_env: dict = None, workspace: Path = None) -> dict:
@@ -60,6 +89,11 @@ def build_claude_env(extra_env: dict = None, workspace: Path = None) -> dict:
     env.setdefault("PYTHONIOENCODING", "utf-8")
     if workspace is not None:
         env["NODE_PATH"] = str(Path(workspace) / "node_modules")
+        if platform.system() == "Windows":
+            # See ensure_python_shims(): make the skill's `python3` resolve to
+            # the pipeline's own interpreter, not the Store placeholder.
+            shim_dir = ensure_python_shims(workspace)
+            env["PATH"] = str(shim_dir) + os.pathsep + env.get("PATH", "")
     if extra_env:
         env.update(extra_env)
     return env
