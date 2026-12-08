@@ -99,11 +99,11 @@ iterating into it:
   checklist advice mirrors for content: catching it before the first render is free,
   catching it via the collision gate after costs a round every time.
 
-## From the Physics Ch 6/7/8 runs (2026-12-08) — tool bugs, NOT yet fixed in code
+## From the Physics Ch 6/7/8 runs (2026-12-08) — tool bugs
 
 Each item below is a bug in the skill's own tools, found while building three chapters.
-The workaround kept the build moving; the "Fix" line is the code change that would
-retire the lesson (unapplied — needs approval, then `regress.py`).
+The first three are fixed in code (regression tests in `tests/test_skill_tools.py`);
+the workarounds are no longer needed. The `fx` item is still open.
 
 - **`figlib` false collisions from every axes patch.** `_geometry_points()` samples
   patches via `Path.cleaned()`, which appends a STOP vertex at display (0, 0). That
@@ -115,20 +115,25 @@ retire the lesson (unapplied — needs approval, then `regress.py`).
   `offset_transform=Affine2D().scale(0)` (sampled off-canvas, drawn in place, z-order
   kept); draw outlines and arrow shafts as lines so they are still checked.
   Figure-level fills (`fig.add_artist`) also pass but break occlusion — lines show
-  through discs. *Fix:* in `_geometry_points`, drop vertices whose path code is STOP
-  (or sample `path.iter_segments()`).
+  through discs. *Fixed:* `_geometry_points` splits each path at MOVETO/STOP and
+  closes CLOSEPOLY on the subpath start. Found on the way: patches were sampled
+  through `get_patch_transform()` twice, so Circles, Ellipses and Rectangles were
+  checked at the wrong size and place, and their overlaps were missed. Collections
+  other than scatter are now sampled by their real paths, not just their offsets.
 - **`invariants.py` misses topics in plain-string paragraphs.** `all_text()` iterates
   `runs`; when a terse `["p", "…"]` gives runs as a string, it iterates characters, so
   a topic phrase there is never found. It reports a false "transcript topic absent"
   (retro.py then mis-files it as a coverage gap). *Workaround:* put every transcript
   topic in an h2/h3 heading, or write the paragraph as `["p", ["…"]]`.
-  *Fix:* treat a string `runs` as one part.
+  *Fixed:* a string `runs` is taken as one part.
 - **`ingest.py` skipped files whose names contain `[ ]`** (glob metacharacters), and
   **squashed very tall single-page PDFs** (a ~17,000 pt whiteboard export) into one
   unreadable image. *Workaround:* copy or rename to drop the brackets; slice tall pages
   into overlapping tiles (~1400 px tall, ~120 px overlap) before the transcript
-  subagent reads them. *Fix:* escape the glob; auto-tile pages whose height ≫ width.
-- **`fx` tokens are a flat list.** `["fx", true, [["F = ", {"frac": …}]]]` (nested)
+  subagent reads them. *Fixed:* existing paths are taken literally and rendered
+  pages are globbed with `glob.escape`; pages taller than 2x their width are cut
+  into `p-N_tNN.png` tiles automatically.
+- **`fx` tokens are a flat list** (still open). `["fx", true, [["F = ", {"frac": …}]]]` (nested)
   fails with `bad token`; write `["fx", true, ["F = ", {"frac": …}]]`.
 
 ## From the Chemistry-Ch3-Ionic-Equilibrium run (2026-12-08, hand run on Windows)

@@ -401,6 +401,65 @@ def _sample_path(verts, step=3.0):
     return out
 
 
+def _subpaths(path):
+    """Split a display-space Path into the polylines it actually draws.
+
+    Path.cleaned() ends every path with a STOP vertex at (0, 0), and a CLOSEPOLY
+    vertex carries no real coordinate. Joining vertices blindly drew a phantom
+    segment from each shape to the display origin (the figure's bottom-left
+    corner), so any label on that ray was reported as colliding. Here STOP ends
+    the path, CLOSEPOLY closes back to its own subpath's start, and MOVETO starts a
+    new polyline instead of being joined to the previous one.
+    """
+    from matplotlib.path import Path as MPath
+    verts = np.asarray(path.vertices, dtype=float)
+    codes = path.codes
+    if codes is None:
+        codes = [MPath.MOVETO] + [MPath.LINETO] * (len(verts) - 1)
+    lines, cur, start = [], [], None
+    for v, c in zip(verts, codes):
+        if c == MPath.STOP:
+            break
+        if c == MPath.MOVETO:
+            if len(cur) > 1:
+                lines.append(cur)
+            cur, start = [v], v
+        elif c == MPath.CLOSEPOLY:
+            if start is not None:
+                cur.append(start)
+        elif np.all(np.isfinite(v)):
+            cur.append(v)
+    if len(cur) > 1:
+        lines.append(cur)
+    return lines
+
+
+def _collection_points(cl):
+    """Sample what a collection actually draws, in display space.
+
+    A scatter (PathCollection) draws one marker per offset, so its offsets are its
+    geometry. Every other collection (PolyCollection fills, LineCollection, vlines)
+    draws its own paths, and its offsets are only a translation - often the default
+    (0, 0), which used to be sampled as a stray point at the data origin while the
+    drawn outline itself was never sampled.
+    """
+    from matplotlib.collections import PathCollection
+    off = cl.get_offsets()
+    otr = cl.get_offset_transform()
+    if isinstance(cl, PathCollection):
+        if off is None or not len(off):
+            return []
+        return [tuple(q) for q in otr.transform(off)]
+    tr = cl.get_transform()
+    shifts = otr.transform(off) if off is not None and len(off) else np.zeros((1, 2))
+    pts = []
+    for i, p in enumerate(cl.get_paths()):
+        s = shifts[i % len(shifts)]
+        for line in _subpaths(p.cleaned(transform=tr, curves=False)):
+            pts += _sample_path(np.asarray(line) + s)
+    return pts
+
+
 def _geometry_points(ax, renderer):
     """All drawn geometry, sampled into display-space points."""
     pts = []
@@ -410,18 +469,17 @@ def _geometry_points(ax, renderer):
             pts += _sample_path(ax.transData.transform(xy))
     for pa in ax.patches:
         try:
-            tr = pa.get_patch_transform() + pa.get_transform()
+            # Patch.get_transform() already includes get_patch_transform(); adding it
+            # again sampled Circles, Ellipses and Rectangles at the wrong size/place.
+            tr = pa.get_transform()
             path = pa.get_path().cleaned(transform=tr, curves=False)
-            v = np.asarray([x for x in path.vertices if np.all(np.isfinite(x))])
-            if len(v) > 1:
-                pts += _sample_path(v)
+            for line in _subpaths(path):
+                pts += _sample_path(line)
         except Exception:
             continue
     for cl in ax.collections:
         try:
-            off = cl.get_offsets()
-            if off is not None and len(off):
-                pts += [tuple(q) for q in ax.transData.transform(off)]
+            pts += _collection_points(cl)
         except Exception:
             continue
     return pts

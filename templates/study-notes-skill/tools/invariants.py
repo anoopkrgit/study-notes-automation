@@ -70,6 +70,11 @@ def all_text(blocks):
             if isinstance(b.get(k), str):
                 parts.append(b[k])
         for seq in (b.get('runs'), b.get('items'), b.get('lines'), b.get('headers')):
+            if isinstance(seq, str):
+                # terse ["p", "..."] normalises to runs: "<string>"; iterating it
+                # would add one character per part, so no topic phrase could match.
+                parts.append(seq)
+                continue
             for x in (seq or []):
                 if isinstance(x, str):
                     parts.append(x)

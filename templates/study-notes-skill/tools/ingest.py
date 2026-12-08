@@ -59,6 +59,90 @@ TARGET_STROKE_PX = float(os.environ.get('INGEST_TARGET_STROKE', '2.8'))
 PROBE_DPI = 100
 DPI_MIN, DPI_MAX = 70, 150
 
+# Some whiteboard apps export a whole lecture as ONE very tall page (measured: a
+# ~17,000 pt page, ~13x taller than wide). Read as one image it is downscaled to
+# 1568px on its long edge, so the writing shrinks to an unreadable sliver. Pages
+# taller than TALL_RATIO x their width are cut into overlapping tiles instead;
+# the overlap means a line of writing cut by one tile edge is whole in the next.
+TALL_RATIO = 2.0
+TILE_PX = 1400
+TILE_OVERLAP_PX = 120
+
+# Pillow warns above ~89M pixels and refuses above ~179M (decompression-bomb guard).
+# A tall page at the chosen dpi measured 109M pixels. These images are ingest's own
+# renders, so raise the guard to a fixed bound instead of switching it off.
+MAX_RENDER_PIXELS = 500_000_000
+
+
+def _Image():
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = MAX_RENDER_PIXELS
+    return Image
+
+
+def expand_inputs(patterns):
+    """Input paths, in order, without duplicates.
+
+    A path that names an existing file is taken literally. Passing it through
+    glob() would read '[...]' in a real filename (e.g. 'Lec7-[1785510730898].pdf',
+    which some exports produce) as a character class, match nothing, and silently
+    drop the file. Only arguments that are not existing files are globbed.
+    """
+    out = []
+    for pat in patterns:
+        hits = [pat] if os.path.isfile(pat) else sorted(glob.glob(pat))
+        out += [h for h in hits if h not in out]
+    return out
+
+
+def _rendered(prefix, suffix='*.png'):
+    """Files pdftoppm wrote for `prefix`, with any glob characters in it escaped."""
+    return sorted(glob.glob(glob.escape(prefix) + suffix))
+
+
+def _tile_tops(h, th, overlap):
+    """Top edges of full-height tiles covering 0..h, each overlapping the next by at
+    least `overlap`; the last tile ends exactly at h (no thin sliver at the end)."""
+    if h <= th:
+        return [0]
+    n = -(-(h - overlap) // (th - overlap))          # ceil division
+    return [min(i * (th - overlap), h - th) for i in range(n)]
+
+
+def _tiled_tokens(wh, tile_px=TILE_PX, overlap=TILE_OVERLAP_PX, ratio=TALL_RATIO):
+    """Token cost of reading an image of size wh the way ingest serves it."""
+    w, h = wh
+    if h <= ratio * w:
+        return img_tokens(wh)
+    th = max(tile_px, w)
+    return img_tokens((w, th)) * len(_tile_tops(h, th, overlap))
+
+
+def tile_tall(path, tile_px=TILE_PX, overlap=TILE_OVERLAP_PX, ratio=TALL_RATIO):
+    """Split a page image taller than `ratio` x its width into overlapping tiles.
+
+    Returns the list of image paths to read, in reading order: [path] unchanged for
+    a normal page, else '<stem>_t01.png', '<stem>_t02.png', ... (the original is
+    removed so the pages folder holds only what should be read).
+    """
+    Image = _Image()
+    im = Image.open(path)
+    w, h = im.size
+    if h <= ratio * w:
+        im.close()
+        return [path]
+    th = max(tile_px, w)
+    stem = os.path.splitext(path)[0]
+    tops = _tile_tops(h, th, overlap)
+    out = []
+    for i, top in enumerate(tops, 1):
+        p = '%s_t%02d.png' % (stem, i)
+        im.crop((0, top, w, min(h, top + th))).save(p)
+        out.append(p)
+    im.close()
+    os.remove(path)
+    return out
+
 
 def sha256(path):
     h = hashlib.sha256()
@@ -93,9 +177,12 @@ def ceiling_dpi(pdf):
     Images are downscaled to 1568px on the long edge before they are ever read, so
     rendering finer than 1568 / (longest page edge in inches) costs render time and
     buys exactly nothing. A letter page tops out at ~142 dpi, a 16:9 capture at ~88.
+    A page tall enough to be tiled (see tile_tall) is read tile by tile, so only its
+    width is bound by that limit.
     """
     w, h = page_size_in(pdf)
-    return max(DPI_MIN, int(1568.0 / max(w, h)))
+    edge = w if h > TALL_RATIO * w else max(w, h)
+    return max(DPI_MIN, int(1568.0 / edge))
 
 
 def page_count(pdf):
@@ -113,7 +200,7 @@ def stroke_width(path):
     diagrams sit side by side on a whiteboard, which is exactly where row-gap
     methods fail.
     """
-    from PIL import Image
+    Image = _Image()
     import numpy as np
     a = np.asarray(Image.open(path).convert('L')).astype(int)
     bg = int(np.median(np.concatenate([a[0], a[-1], a[:, 0], a[:, -1]])))
@@ -140,7 +227,7 @@ def auto_dpi(pdf, workdir):
     tag = os.path.join(workdir, 'probe')
     subprocess.run(['pdftoppm', '-r', str(PROBE_DPI), '-png', '-f', str(pg),
                     '-l', str(pg), pdf, tag], check=True)
-    hits = glob.glob(tag + '*.png')
+    hits = _rendered(tag)
     if not hits:
         return PROBE_DPI, 'probe render failed; falling back to %d dpi' % PROBE_DPI
     sw = stroke_width(hits[0])
@@ -173,7 +260,7 @@ def autocrop(path, pad=8):
     Requiring a pixel to be far from both dominant colours in RGB handles that, and
     still covers plain dark-on-light scans.
     """
-    from PIL import Image
+    Image = _Image()
     import numpy as np
     im = Image.open(path).convert('RGB')
     a = np.asarray(im).astype(int)
@@ -212,16 +299,24 @@ def img_tokens(wh):
 
 
 def rasterise(pdf, outdir, dpi, tag):
+    Image = _Image()
     os.makedirs(outdir, exist_ok=True)
     subprocess.run(['pdftoppm', '-r', str(dpi), '-png', pdf,
                     os.path.join(outdir, tag)], check=True)
     pages, before, after = [], 0, 0
-    for f in sorted(glob.glob(os.path.join(outdir, tag + '-*.png'))):
-        b, c = autocrop(f)
-        before += img_tokens(b)
-        after += img_tokens(c)
-        pages.append({'page': len(pages) + 1, 'path': os.path.relpath(f, outdir),
-                      'tokens': img_tokens(c)})
+    for n, f in enumerate(_rendered(os.path.join(outdir, tag + '-')), 1):
+        b, _ = autocrop(f)
+        before += _tiled_tokens(b)
+        tiles = tile_tall(f)
+        for k, t in enumerate(tiles, 1):
+            with Image.open(t) as im:
+                c = im.size
+            after += img_tokens(c)
+            e = {'page': n, 'path': os.path.relpath(t, outdir), 'tokens': img_tokens(c)}
+            if len(tiles) > 1:
+                e['tile'] = k
+                e['tiles'] = len(tiles)
+            pages.append(e)
     return pages, before, after
 
 
@@ -235,7 +330,7 @@ def calibrate(pdf, out):
         tag = os.path.join(out, 'calib_%d' % dpi)
         subprocess.run(['pdftoppm', '-r', str(dpi), '-png', '-f', str(pg), '-l', str(pg),
                         pdf, tag], check=True)
-        f = glob.glob(tag + '*.png')[0]
+        f = _rendered(tag)[0]
         _, c = autocrop(f)
         print('  %3d dpi -> %-42s  ~%4d tokens/page  (%d pages = %d)'
               % (dpi, os.path.relpath(f), img_tokens(c), n, n * img_tokens(c)))
@@ -254,7 +349,7 @@ def main():
     ap.add_argument('--force', action='store_true', help='ignore the cache')
     a = ap.parse_args()
 
-    files = [f for pat in a.pdfs for f in sorted(glob.glob(pat))]
+    files = expand_inputs(a.pdfs)
     if not files:
         print('no PDFs matched', file=sys.stderr)
         sys.exit(1)
@@ -303,10 +398,14 @@ def main():
             entry.update({'kind': 'images', 'dir': os.path.basename(pdir),
                           'page_files': pages, 'est_tokens': after,
                           'tokens_before_crop': before})
-            print('%-42s IMAGES %d pages @ %ddpi, autocropped '
-                  '%d -> %d tokens (-%d%%)  ** read these in a SUBAGENT **'
-                  % (entry['file'], len(pages), dpi, before, after,
-                     round(100 - 100 * after / max(1, before))))
+            ntiled = sum(1 for p in pages if p.get('tile') == 1)
+            shape = ('%d pages' % entry['pages'] if not ntiled else
+                     '%d pages (%d tall, cut into tiles: %d images)'
+                     % (entry['pages'], ntiled, len(pages)))
+            print('%-42s IMAGES %s @ %ddpi, autocropped '
+                  '%d -> %d tokens (%+d%%)  ** read these in a SUBAGENT **'
+                  % (entry['file'], shape, dpi, before, after,
+                     round(100 * after / max(1, before) - 100)))
         json.dump({k: v for k, v in entry.items() if k != 'cached'},
                   open(cache, 'w', encoding='utf-8'), indent=1)
         manifest['sources'].append(entry)

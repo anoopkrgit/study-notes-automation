@@ -100,6 +100,11 @@ The same rule applies to figures: change the spec in `figures.json` and re-run
   transcription — fine print and ruled lines drag the measure down, and the page is
   often still perfectly readable.
 
+  A very tall page (taller than 2x its width — some whiteboard apps export a whole
+  lecture as one page) is cut into tiles `p-N_t01.png`, `p-N_t02.png`, … with ~120 px
+  overlap. Have the subagent read them in order as one page and drop the line repeated
+  at each tile seam.
+
 ### Reading image pages — use a subagent
 
 **Never read transcript page images in the main thread.** Context is re-billed on every
