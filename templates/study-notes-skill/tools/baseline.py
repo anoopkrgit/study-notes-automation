@@ -26,6 +26,8 @@ from xml.dom.minidom import parseString
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _log import log                                                  # noqa: E402
+from _topics import missing as topics_missing, section_texts           # noqa: E402
+from invariants import all_text                                       # noqa: E402
 
 # Windows consoles and pipes default to cp1252; every tool prints chemistry and
 # maths symbols, so force UTF-8 on the standard streams.
@@ -189,8 +191,9 @@ def main():
         tr = json.load(open(tpath, encoding='utf-8'))
         pages = tr.get('pages', [])
         topics = {t.strip().lower() for pg in pages for t in pg.get('topics', []) if t.strip()}
-        low = txt.lower()
-        covered = [t for t in topics if t in low]
+        miss = set(topics_missing(topics, txt, section_texts(
+            [b for b in doc.get('blocks', []) if isinstance(b, dict)], all_text)))
+        covered = [t for t in topics if t not in miss]
         if topics:
             frac = len(covered) / len(topics)
             gate(frac >= COV['source_topics_covered_min'],

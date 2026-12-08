@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _log import log
+from _topics import missing as topics_missing, section_texts  # noqa: E402
 
 # Windows consoles and pipes default to cp1252; every tool prints chemistry and
 # maths symbols, so force UTF-8 on the standard streams.
@@ -200,8 +201,7 @@ def main():
         tr = json.load(open(a.transcript, encoding='utf-8'))
         topics = {t.strip().lower() for pg in tr.get('pages', [])
                   for t in pg.get('topics', []) if t.strip()}
-        low = txt.lower()
-        miss = sorted(t for t in topics if t not in low)
+        miss = topics_missing(topics, txt, section_texts(top, all_text))
         if miss:
             BAD.append('%d transcript topic(s) absent from the notes (completeness '
                        'against the transcript is non-negotiable): %s'

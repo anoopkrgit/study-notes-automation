@@ -118,9 +118,9 @@ turn: 27 pages read at turn 6 are still being paid for at turn 45. Spawn a subag
 > Transcribe what is on the board. Do not solve, improve, or reorder anything.
 > Each `topics` entry is ONE atomic concept, short enough to be a section heading —
 > never a comma-joined list ("beam types: convergent, divergent, parallel" is THREE
-> topics, not one). `invariants.py --transcript` checks each topic string is
-> discoverable in the finished notes; a compound topic is much easier to half-cover
-> and fail that check than three small ones.
+> topics, not one). `invariants.py --transcript` checks each topic is covered: its
+> exact phrase anywhere, or all of its key words inside one h1 section. A compound
+> topic is much easier to half-cover and fail that check than three small ones.
 
 Save the result as `sources/transcript.json`. The main thread reads that, never the images.
 
@@ -152,6 +152,10 @@ Runs are strings or `{b}` bold, `{i}` italic, `{f}` formula, `{frac:[n,d]}`, `{s
   (H₃PO₄, MnO₄⁻), never H3PO4, never LaTeX.
 - Every worked example and practice answer needs a `checks` entry. This is the check that
   caught a real board arithmetic slip on the first run; it is not ceremony.
+- **One number per check.** `verify.py` evaluates `expr` and `expect` to a single float
+  with no builtins beyond `math` functions plus `abs round min max sum`. A tuple answer
+  or `zip`/`sorted` fails as "could not evaluate". Check a pair as two entries, or as
+  `abs(x1 - a) + abs(x2 - b)` with `expect` 0.
 
 ### Worked examples are structured, not prose
 

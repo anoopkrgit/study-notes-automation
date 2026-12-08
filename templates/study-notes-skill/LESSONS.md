@@ -144,6 +144,23 @@ the workarounds are no longer needed. The `fx` item is still open.
 | `validate.py` rejected every terse block (`["p", …]` is "not of type object"), so on a terse chapter the structural gate was pure noise and got skipped. The schema also lacked `wex`, `panels` and `objectives`, and a `content.d` part failed for having no `meta` | `validate.py` normalises terse content through `build.js --check` (the one normaliser, so no drift); the schema knows the three block types; parts may omit `meta` |
 | `npm install docx` into a Google Drive output folder gave `ERR_INVALID_PACKAGE_CONFIG`: the sync client serves `node_modules/*/package.json` in a state node cannot read | SKILL.md installs into a local folder (`$LOCALAPPDATA` or `~/.cache`) and only when `require('docx')` fails, so the unattended pipeline's global install is untouched |
 
+## From the Maths-Ch5-Straight-Lines run (2026-12-08, hand run on Windows)
+
+| Defect | Now prevented by |
+|---|---|
+| Topic coverage matched the transcript's exact phrase, so 28 of 37 topics the notes taught in full failed ("condition for parallel lines" vs a "Parallel Lines" section) until transcript wording was pasted in as headings - the gate rewarded copying, not coverage | `tools/_topics.py`, shared by `invariants.py` and `baseline.py`: covered = exact phrase anywhere OR every key word (stop-words dropped, plural `s` stemmed) inside ONE h1 section |
+| Two correction rounds on `verify.py` "could not evaluate" for tuple answers and `zip`/`sorted` | SKILL.md: one number per check, and which functions are available |
+
+Judgement, for coordinate-geometry figures (16 label collisions on one chapter):
+
+- `ray` extends past BOTH endpoints, so a label just beyond either end sits on the line.
+  Label free ends with `"prefer"` pointing away from the line's direction, or use `seg`.
+- A point where three or more lines meet (an intersection, a foot of a perpendicular
+  on a crowded figure, a midpoint with ticks) never has a clear slot. Set its label to
+  `{"text": ""}` (keeps the dot) and write the name as a `notes` entry in open space
+  inside one wedge between the lines. That rule would have avoided ~12 of the 16.
+- Axes are two `arrow` items; put the `x` / `y` names in `notes`, not on points.
+
 ## Judgement calls no tool will catch
 
 - A diagram can be geometrically perfect and still teach the wrong idea (defect 8).

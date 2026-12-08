@@ -107,6 +107,37 @@ def test_invariants_all_text_reads_plain_string_runs():
     assert "charge on an electron" in txt
 
 
+# ---------------------------------------------------------------- topic coverage
+
+@pytest.fixture(scope="module")
+def topics():
+    return _load("skill_topics", "tools/_topics.py")
+
+
+def test_topic_covered_by_key_words_in_one_section(topics):
+    secs = ["Parallel lines have equal slopes. This is the condition we use.",
+            "Perpendicular lines: slopes multiply to minus one."]
+    assert topics.missing(["condition for parallel lines"], " ".join(secs), secs) == []
+
+
+def test_topic_words_scattered_across_sections_are_not_covered(topics):
+    secs = ["Here is a condition.", "Parallel lines appear later."]
+    assert topics.missing(["condition for parallel lines"], " ".join(secs), secs) == [
+        "condition for parallel lines"]
+
+
+def test_topic_exact_phrase_still_counts(topics):
+    assert topics.missing(["slope (gradient) of a line"],
+                          "the slope (gradient) of a line is", []) == []
+
+
+def test_section_texts_split_at_h1(topics):
+    blocks = [{"t": "h1", "text": "A"}, {"t": "p", "runs": "x"},
+              {"t": "h1", "text": "B"}, {"t": "p", "runs": "y"}]
+    secs = topics.section_texts(blocks, lambda bs: " ".join(b.get("text") or b.get("runs") for b in bs))
+    assert secs == ["A x", "B y"]
+
+
 # ---------------------------------------------------------------- ingest
 
 @pytest.fixture(scope="module")
