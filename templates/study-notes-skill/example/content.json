@@ -1,0 +1,330 @@
+{
+ "meta": {
+  "title": "Circles — Self-Study Notes",
+  "subject": "Class 9 Mathematics",
+  "chapter": "Circles",
+  "output": "Example_Notes.docx",
+  "fragment": true,
+  "_note": "Fragment demonstrating block types and the terse form - not a complete chapter. Completeness gates are reported as warnings."
+ },
+ "blocks": [
+  {
+   "t": "title",
+   "title": "Circles",
+   "subtitle": "Complete Self-Study Notes",
+   "meta": "Class 9 Mathematics  ·  Chapter 2"
+  },
+  {
+   "t": "toc"
+  },
+  {
+   "t": "pagebreak"
+  },
+  {
+   "t": "h1",
+   "text": "3.  Chords and the Master Formula"
+  },
+  {
+   "t": "h2",
+   "text": "3.1  The perpendicular from the centre"
+  },
+  {
+   "t": "p",
+   "text": "Drop a perpendicular from the centre of a circle onto any chord. It always lands exactly on the midpoint of that chord — never off to one side."
+  },
+  {
+   "t": "figure",
+   "id": "f05_perpchord",
+   "caption": "Figure 5 · OM is perpendicular to AB, and it cuts AB into two equal halves. Redraw this from memory before moving on.",
+   "width": 520
+  },
+  {
+   "t": "callout",
+   "kind": "analogy",
+   "heading": "Folding a paper circle",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "Cut out a paper circle and fold it so the two ends of a chord land on top of each other. The crease runs from the centre and meets the chord at right angles, exactly at its midpoint. The fold is the proof.",
+     "opts": {
+      "after": 0,
+      "run": {
+       "size": 21
+      }
+     }
+    }
+   ]
+  },
+  {
+   "t": "p",
+   "runs": [
+    "Because OMA and OMB are right-angled triangles sharing the side OM, Pythagoras gives the one formula this whole section rests on. Here ",
+    {
+     "b": "d"
+    },
+    " is the distance from the centre to the chord and ",
+    {
+     "b": "L"
+    },
+    " is the chord's length:"
+   ]
+  },
+  {
+   "t": "formula",
+   "box": true,
+   "tokens": [
+    "r² = d² + (",
+    {
+     "frac": [
+      "L",
+      "2"
+     ]
+    },
+    ")²"
+   ]
+  },
+  {
+   "t": "p",
+   "runs": [
+    "Rearranged for the distance: ",
+    {
+     "sqrt": [
+      "r² − (",
+      {
+       "frac": [
+        "L",
+        "2"
+       ]
+      },
+      ")²"
+     ]
+    },
+    " — which is the form you will use most often."
+   ]
+  },
+  {
+   "t": "callout",
+   "kind": "key",
+   "heading": "The one line to remember",
+   "blocks": [
+    {
+     "t": "p",
+     "runs": [
+      "The perpendicular from the centre to a chord always ",
+      {
+       "b": "bisects"
+      },
+      " it. Every chord result in this chapter is that sentence in disguise."
+     ],
+     "opts": {
+      "after": 0,
+      "run": {
+       "size": 21
+      }
+     }
+    }
+   ]
+  },
+  {
+   "t": "callout",
+   "kind": "example",
+   "heading": "Worked example 3.1",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "A chord of length 30 cm lies in a circle of radius 17 cm. How far is it from the centre?",
+     "opts": {
+      "after": 60,
+      "run": {
+       "size": 21
+      }
+     }
+    },
+    {
+     "t": "steps",
+     "items": [
+      "Half the chord is 15 cm.",
+      "Substitute into the master formula: 17² = d² + 15².",
+      "So d² = 289 − 225 = 64, giving d = 8 cm."
+     ]
+    }
+   ]
+  },
+  {
+   "t": "callout",
+   "kind": "note",
+   "heading": "From class",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "The board proved this with congruent triangles OMA and OMB. Both share OM, both have a radius as hypotenuse, and both have a right angle at M — so RHS congruence applies.",
+     "opts": {
+      "after": 0,
+      "run": {
+       "size": 21
+      }
+     }
+    }
+   ]
+  },
+  {
+   "t": "table",
+   "headers": [
+    "What you know",
+    "What you want",
+    "Use"
+   ],
+   "widths": [
+    34,
+    30,
+    36
+   ],
+   "rows": [
+    [
+     "Radius and chord length",
+     "Distance to centre",
+     "Rearrange for d"
+    ],
+    [
+     "Radius and distance",
+     "Chord length",
+     "Rearrange for L"
+    ],
+    [
+     "Two chords, same circle",
+     "Which is closer to O",
+     "Longer chord → nearer the centre"
+    ]
+   ]
+  },
+  {
+   "t": "callout",
+   "kind": "pitfall",
+   "heading": "Halve the chord first",
+   "blocks": [
+    {
+     "t": "p",
+     "runs": [
+      "The formula needs ",
+      {
+       "b": "half"
+      },
+      " the chord, not the whole chord. Substituting the full length is the single most common way to get this wrong."
+     ],
+     "opts": {
+      "after": 0,
+      "run": {
+       "size": 21
+      }
+     }
+    }
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "3.2  Tangents from an outside point"
+  },
+  {
+   "t": "p",
+   "text": "Stand outside a circle and draw the two lines that just graze it. Those two tangent segments are always exactly the same length."
+  },
+  {
+   "t": "figure",
+   "id": "f18_twotangents",
+   "caption": "Figure 18 · PA and PB are both tangents from P. The double tick marks show they are equal, and each radius meets its tangent at a right angle.",
+   "width": 520
+  },
+  {
+   "t": "pagebreak"
+  },
+  {
+   "t": "h1",
+   "text": "16.  Practice Problems"
+  },
+  {
+   "t": "question",
+   "n": 1,
+   "level": "easy",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "A chord of length 24 cm sits in a circle of radius 13 cm. How far is it from the centre?"
+    }
+   ]
+  },
+  {
+   "t": "question",
+   "n": 2,
+   "level": "hard",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "From a point 13 cm from the centre of a circle of radius 5 cm, a tangent is drawn. Find its length."
+    }
+   ]
+  },
+  {
+   "t": "pagebreak"
+  },
+  {
+   "t": "h1",
+   "text": "17.  Full Solutions"
+  },
+  {
+   "t": "solution",
+   "n": 1,
+   "blocks": [
+    {
+     "t": "steps",
+     "items": [
+      "Half the chord is 12 cm.",
+      "Pythagoras: d² = 13² − 12² = 169 − 144 = 25.",
+      "So d = 5 cm."
+     ]
+    }
+   ]
+  },
+  {
+   "t": "solution",
+   "n": 2,
+   "blocks": [
+    {
+     "t": "steps",
+     "items": [
+      "The radius meets the tangent at a right angle, so the triangle is right-angled at the point of contact.",
+      "Tangent² = 13² − 5² = 169 − 25 = 144.",
+      "So the tangent is 12 cm."
+     ]
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "id": "Q1 distance to centre",
+   "expr": "sqrt(13**2 - 12**2)",
+   "expect": 5
+  },
+  {
+   "id": "Q1 half-chord",
+   "expr": "24/2",
+   "expect": 12
+  },
+  {
+   "id": "Q2 tangent length",
+   "expr": "sqrt(13**2 - 5**2)",
+   "expect": 12
+  },
+  {
+   "id": "master formula check",
+   "expr": "sqrt(5**2 + (24/2)**2)",
+   "expect": 13,
+   "note": "r from d and half-chord"
+  },
+  {
+   "id": "WE3.1 distance",
+   "expr": "sqrt(17**2 - 15**2)",
+   "expect": 8
+  }
+ ]
+}

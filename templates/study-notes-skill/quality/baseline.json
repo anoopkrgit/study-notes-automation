@@ -1,0 +1,52 @@
+{
+  "_comment": "Measured from Circles_Class9_Study_Notes.docx - the build approved for accuracy, diagram clarity, organisation, presentation and worked-example quality. Every number was extracted from that artifact. IMPORTANT: there are no absolute totals here. Document size depends on the scope of the chapter, so a word or figure count would either fail a legitimately short chapter or mean nothing for a long one. Quality is expressed two ways only: DENSITY RATIOS, which are scale-invariant, and COVERAGE of the source material, whose scope sets the size.",
+  "reference": {
+    "document": "Circles_Class9_Study_Notes.docx",
+    "pages": 56,
+    "words": 16808,
+    "figures": 40,
+    "sections": 18,
+    "words_per_figure": 420.2,
+    "words_per_section": 934,
+    "figures_per_section": 2.22,
+    "avg_sentence_words": 15.0,
+    "figure_annotations_per_figure": 6.5,
+    "callout_kinds_used": 5,
+    "source_worked_examples": 17,
+    "notes_worked_examples": 21,
+    "worked_example_ratio": 1.24,
+    "practice_questions": 20,
+    "verification_checks": 48,
+    "checks_per_numeric_answer": 1.17,
+    "omml_fractions": 21,
+    "omml_radicals": 6
+  },
+  "density_gates": {
+    "_comment": "Scale-invariant. A two-page chapter and a sixty-page chapter must both satisfy these.",
+    "words_per_figure_max": 525,
+    "figures_per_section_min": 1.2,
+    "annotations_per_figure_min": 5.0,
+    "avg_sentence_words_max": 18.0,
+    "callout_kinds_min": 4,
+    "checks_per_numeric_answer_min": 1.0,
+    "inline_slashes_max": 0,
+    "omml_fractions_min": 1
+  },
+  "coverage_gates": {
+    "_comment": "Scope comes from the SOURCE, not from a fixed target. Requires sources/transcript.json; skipped with a warning when absent.",
+    "source_topics_covered_min": 1.0,
+    "source_worked_examples_reproduced_min": 1.0
+  },
+  "brief_requirements": {
+    "_comment": "From the assignment, not derived from the reference. These are the only fixed numbers, and they are requirements the user stated rather than measurements of one document.",
+    "practice_questions_min": 15
+  },
+  "rationale": {
+    "words_per_figure_max": "Reference ran 420. Above ~525 the document stops teaching visually.",
+    "figures_per_section_min": "Reference ran 2.22 figures per section. Below ~1.2 a section is carrying a concept with no picture.",
+    "annotations_per_figure_min": "Reference figures carried 6.5 annotations each. A bare diagram is not an annotated one; this is what made the diagrams clear.",
+    "avg_sentence_words_max": "Reference averaged 15.0. Above ~18 the prose stops being readable by a 13-year-old alone.",
+    "checks_per_numeric_answer_min": "Reference had 48 assertions for 41 answers. This caught the board's arithmetic slip.",
+    "source_worked_examples_reproduced_min": "The reference reproduced every class worked example and added four. Completeness against the source is non-negotiable; the source sets the scope."
+  }
+}

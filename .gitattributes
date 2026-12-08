@@ -6,3 +6,8 @@
 # uses) checks them out with CRLF, and `#!/bin/sh\r` fails as a bad
 # interpreter under Git Bash -- silently disabling the PII guard.
 githooks/* text eol=lf
+
+# The unpacked study-notes skill is zipped byte-for-byte into templates/study-notes.skill
+# (scripts/build_skill_bundle.py). Keep git from rewriting its line endings, or a
+# Windows checkout (core.autocrlf=true) would rebuild a different bundle than Linux.
+templates/study-notes-skill/** -text

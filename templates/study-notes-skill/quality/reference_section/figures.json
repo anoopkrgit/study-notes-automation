@@ -1,0 +1,324 @@
+{
+ "figures": [
+  {
+   "id": "f01_parts",
+   "size": [
+    7.2,
+    4.6
+   ],
+   "xlim": [
+    -2.6,
+    2.9
+   ],
+   "ylim": [
+    -1.9,
+    1.9
+   ],
+   "title": "Figure 1  ·  The parts of a circle",
+   "circles": [
+    {
+     "id": "c",
+     "at": [
+      0,
+      0
+     ],
+     "r": 1.0
+    }
+   ],
+   "points": {
+    "O": [
+     0,
+     0
+    ],
+    "A": {
+     "on": "c",
+     "deg": 35
+    },
+    "B": {
+     "on": "c",
+     "deg": 200
+    },
+    "C": {
+     "on": "c",
+     "deg": -20
+    },
+    "D": {
+     "on": "c",
+     "deg": 150
+    },
+    "E": {
+     "on": "c",
+     "deg": -30
+    }
+   },
+   "draw": [
+    {
+     "seg": [
+      "O",
+      "A"
+     ],
+     "color": "red"
+    },
+    {
+     "seg": [
+      "B",
+      "C"
+     ],
+     "color": "green"
+    },
+    {
+     "seg": [
+      "D",
+      "E"
+     ],
+     "color": "purple"
+    },
+    {
+     "arcband": {
+      "c": "c",
+      "from": 200,
+      "to": 340,
+      "color": "orange",
+      "lw": 5
+     }
+    },
+    {
+     "arcband": {
+      "c": "c",
+      "from": -20,
+      "to": 200,
+      "color": "green",
+      "lw": 5,
+      "alpha": 0.35
+     }
+    }
+   ],
+   "labels": {
+    "O": {},
+    "A": {
+     "prefer": [
+      35
+     ]
+    },
+    "B": {
+     "prefer": [
+      200
+     ]
+    },
+    "C": {
+     "prefer": [
+      340
+     ]
+    },
+    "D": {
+     "prefer": [
+      150
+     ]
+    },
+    "E": {
+     "prefer": [
+      300
+     ]
+    }
+   },
+   "callouts": [
+    {
+     "tip": "C",
+     "at": [
+      2.0,
+      -1.55
+     ],
+     "text": "minor arc BC",
+     "color": "orange",
+     "fill": "#FFF3D6"
+    },
+    {
+     "tip": "D",
+     "at": [
+      -1.9,
+      1.62
+     ],
+     "text": "major arc BC",
+     "color": "green",
+     "fill": "#E8F5E9"
+    },
+    {
+     "tip": "A",
+     "at": [
+      2.15,
+      1.35
+     ],
+     "text": "radius",
+     "color": "red",
+     "fill": "#FDECEC"
+    },
+    {
+     "tip": "B",
+     "at": [
+      -2.15,
+      -1.5
+     ],
+     "text": "chord BC",
+     "color": "green",
+     "fill": "#E8F5E9"
+    }
+   ],
+   "notes": [
+    {
+     "at": [
+      0,
+      -1.82
+     ],
+     "text": "a chord joins two points ON the circle; a radius starts at the centre",
+     "color": "navy",
+     "size": 9
+    }
+   ]
+  },
+  {
+   "id": "f02_symmetry",
+   "size": [
+    7.0,
+    4.0
+   ],
+   "xlim": [
+    -1.6,
+    1.6
+   ],
+   "ylim": [
+    -1.9,
+    1.6
+   ],
+   "title": "Figure 2  ·  A circle is the most symmetric shape there is",
+   "circles": [
+    {
+     "id": "c",
+     "at": [
+      0,
+      0
+     ],
+     "r": 1.0
+    }
+   ],
+   "points": {
+    "O": [
+     0,
+     0
+    ],
+    "P": {
+     "on": "c",
+     "deg": -70
+    }
+   },
+   "draw": [
+    {
+     "seg": [
+      [
+       -1,
+       0
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "color": "green",
+     "ls": "--",
+     "lw": 1.4
+    },
+    {
+     "seg": [
+      [
+       0,
+       -1
+      ],
+      [
+       0,
+       1
+      ]
+     ],
+     "color": "green",
+     "ls": "--",
+     "lw": 1.4
+    },
+    {
+     "seg": [
+      [
+       -0.707,
+       -0.707
+      ],
+      [
+       0.707,
+       0.707
+      ]
+     ],
+     "color": "green",
+     "ls": "--",
+     "lw": 1.4
+    },
+    {
+     "seg": [
+      [
+       -0.707,
+       0.707
+      ],
+      [
+       0.707,
+       -0.707
+      ]
+     ],
+     "color": "green",
+     "ls": "--",
+     "lw": 1.4
+    },
+    {
+     "arcband": {
+      "c": "c",
+      "r": 1.12,
+      "from": 20,
+      "to": 160,
+      "color": "orange",
+      "lw": 2
+     }
+    }
+   ],
+   "labels": {
+    "O": {
+     "prefer": [
+      22
+     ],
+     "r": 0.3
+    },
+    "P": {
+     "prefer": [
+      290
+     ],
+     "color": "red"
+    }
+   },
+   "callouts": [
+    {
+     "tip": "P",
+     "at": [
+      1.35,
+      -1.35
+     ],
+     "text": "spin by ANY angle\nand it lands on itself",
+     "color": "orange",
+     "fill": "#FFF3D6"
+    }
+   ],
+   "notes": [
+    {
+     "at": [
+      0,
+      -1.72
+     ],
+     "text": "EVERY diameter is a mirror line — infinitely many of them",
+     "color": "navy",
+     "size": 9.5
+    }
+   ]
+  }
+ ]
+}

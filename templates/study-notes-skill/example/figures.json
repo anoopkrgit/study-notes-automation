@@ -1,0 +1,61 @@
+{
+  "figures": [
+    {
+      "id": "f05_perpchord",
+      "size": [6.2, 4.2],
+      "xlim": [-1.9, 1.9], "ylim": [-1.75, 1.65],
+      "title": "Figure 5  ·  The perpendicular from the centre bisects the chord",
+      "circles": [{ "id": "c", "at": [0, 0], "r": 1.0 }],
+      "points": {
+        "O": [0, 0],
+        "A": { "on": "c", "deg": 200 },
+        "B": { "on": "c", "deg": -20 },
+        "M": { "foot": ["O", "A", "B"] }
+      },
+      "draw": [
+        { "seg": ["A", "B"], "color": "green", "lw": 2.0 },
+        { "seg": ["O", "M"], "color": "red", "ls": "--" },
+        { "seg": ["O", "A"], "color": "navy", "lw": 1.2 },
+        { "seg": ["O", "B"], "color": "navy", "lw": 1.2 },
+        { "right": ["M", "O", "A"] },
+        { "tick": ["A", "M"], "n": 1 },
+        { "tick": ["M", "B"], "n": 1 }
+      ],
+      "labels": {
+        "O": {}, "A": { "prefer": [200] }, "B": { "prefer": [340] },
+        "M": { "prefer": [270], "color": "green" }
+      },
+      "notes": [
+        { "at": [0, -1.55], "text": "equal tick marks: AM = MB", "color": "green", "size": 9.5 }
+      ]
+    },
+    {
+      "id": "f18_twotangents",
+      "size": [6.4, 4.0],
+      "xlim": [-1.6, 3.1], "ylim": [-1.6, 1.6],
+      "title": "Figure 18  ·  The two tangents from an outside point are equal",
+      "circles": [{ "id": "c", "at": [0, 0], "r": 1.0 }],
+      "points": {
+        "O": [0, 0],
+        "P": [2.3, 0],
+        "T1": { "tangent": ["P", "c"], "pick": 0 },
+        "T2": { "tangent": ["P", "c"], "pick": 1 }
+      },
+      "draw": [
+        { "seg": ["P", "T1"], "color": "blue", "lw": 2.0 },
+        { "seg": ["P", "T2"], "color": "blue", "lw": 2.0 },
+        { "seg": ["O", "T1"], "color": "red", "ls": "--" },
+        { "seg": ["O", "T2"], "color": "red", "ls": "--" },
+        { "seg": ["O", "P"], "color": "grey", "ls": ":" },
+        { "right": ["T1", "O", "P"] },
+        { "right": ["T2", "O", "P"] },
+        { "tick": ["P", "T1"], "n": 2, "color": "blue" },
+        { "tick": ["P", "T2"], "n": 2, "color": "blue" }
+      ],
+      "labels": {
+        "O": { "prefer": [225] }, "P": { "prefer": [0] },
+        "T1": { "prefer": [90] }, "T2": { "prefer": [270] }
+      }
+    }
+  ]
+}

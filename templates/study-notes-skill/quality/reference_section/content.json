@@ -1,0 +1,45 @@
+{"meta":{"title":"Reference Section — Circles §1","output":"RefSection.docx",
+  "chapter":"Circles","subject":"Class 9 Mathematics",
+  "_note":"Section 1 of Circles_Class9_Study_Notes.docx, verbatim, expressed in the new format. tools/regress.py renders this and compares the result against the same section of the approved reference. This is how a skill change is proven not to have degraded output quality."},
+ "blocks":[
+["h1","1.  Meet the Circle: the Words You Need"],
+["h2","1.1  What a circle actually is"],
+["p","Here is a definition that sounds fussy but is worth reading slowly:"],
+["key",null,[
+ ["p",[{"b":"A circle is the set of all points in a plane that are the same distance from one fixed point."}]],
+ ["sm","That fixed point is the centre. That fixed distance is the radius. A “plane” just means a flat surface — a sheet of paper."]]],
+["p",["Mathematicians have a word for “the set of all points that obey some rule”: they call it the ",{"b":"locus"}," of points. So you can also say — and your textbook does — that a circle is the locus of points at a fixed distance from a fixed point. It is the same sentence wearing a smarter jacket."]],
+["analogy","The goat and the rope",[
+ ["sm","Tie a goat to a peg with a three-metre rope in an open field. Let the goat wander until the rope is tight, and mark where its nose reaches. The peg is the centre. The rope is the radius. The set of nose-marks is the circle. The goat can also stand anywhere inside — that region is the interior, or the disc — but the circle itself is only the boundary line, not the grass inside it."]]],
+["p","This is why every circle you have ever seen, from a bicycle wheel to the full moon, has the same shape. Big or small, they all obey the same one-line rule."],
+["h2","1.2  The parts, and what each one is for"],
+["fig","f01_parts","Figure 1 · One diagram containing every word in this section. Redraw it from memory before moving on.",560],
+["table",[17,47,36],["Word","What it means","How to hold it in your head"],[
+["Centre","The fixed point every point of the circle is measured from.","The peg the goat is tied to."],
+["Radius (plural: radii)","A segment from the centre to any point on the circle. Also the length of that segment.","One spoke of a bicycle wheel."],
+["Chord","A segment joining any two points ON the circle.","A guitar string stretched across a round soundhole."],
+["Diameter","A chord that happens to pass through the centre. Its length is 2 × radius.","The longest possible string. Nothing beats it."],
+["Arc","A connected piece of the circle itself — a curved stretch of the boundary.","A slice of the crust, not the pizza."],
+["Minor / major arc","Two points cut the circle into two arcs. The shorter one is minor, the longer one is major.","Walking round a roundabout the short way or the long way."],
+["Segment","The region trapped between a chord and its arc.","The bit of an orange slice above a straight cut."],
+["Sector","The region between two radii and the arc between them.","A slice of pizza, tip at the centre."],
+["Circumference","The total length all the way round the circle.","How far the wheel rolls in one full turn."]],19],
+["sp",160],
+["pitfall","A chord is not a radius, and an arc is not a chord",[
+ ["sm","A radius has one end at the centre. A chord has both ends on the circle. A chord is straight; an arc is curved. Three different objects, three different words. Mixing them up is the single most common reason a correct method gives a wrong answer."]]],
+["h2","1.3  “Subtends” — the word the whole chapter turns on"],
+["p",["Take a chord AB, and take any other point X. Join X to A and join X to B. The angle ∠AXB that you have just made is called the angle ",{"b":"subtended"}," by AB at X. That is all the word means: “the angle you see it at, from there”."]],
+["analogy","Standing in front of a cinema screen",[
+ ["sm","The screen is the chord. Your eyes are the point X. The angle your eyes have to swivel through to sweep from one edge of the screen to the other is the angle the screen subtends at your seat. Sit in the front row and the angle is huge. Sit at the back and it shrinks. Move sideways and it changes again. The screen never moved — only your viewpoint did."],
+ ["sm",["The astonishing thing you will prove in Section 5 is that if you are forced to keep your seat ",{"b":"on the circle itself"},", the angle stops changing. Every seat on that arc gives you exactly the same view. No other shape does this."]]]],
+["p",["A chord subtends an angle at the centre too — for chord AB that angle is ∠AOB, and it is often called the ",{"b":"central angle"},". Keep this one separate in your mind from the angle at the rim; the relationship between the two is the heart of Section 5."]],
+["h2","1.4  The two symmetries"],
+["fig","f02_symmetry","Figure 2 · Rotational symmetry (left) and reflection symmetry (right). Between them they generate almost every theorem in this chapter.",520],
+["ul",[
+ [{"b":"Rotational symmetry."}," Turn a circle about its centre by any angle whatsoever and it lands exactly on itself. Watch a car wheel from the side: you cannot tell how far it has turned by looking at the outline. Every other shape has only a few angles that work; the circle has infinitely many."],
+ [{"b":"Reflection symmetry."}," Cut out a paper circle and fold it so the two halves match exactly. Open it: the crease passes through the centre, so the crease is a diameter. You can do this in infinitely many directions, so ",{"b":"every"}," diameter is a mirror line."]]],
+["p",["These are not decorations. When you later need to prove that two chords of equal length must be equally far from the centre, the honest reason is simply: ",{"i":"rotate one onto the other and nothing about the picture can change."}," The formal proof with congruent triangles is that same idea written out carefully."]],
+["note","Locating the centre of a circle you have been handed",[
+ ["sm","Your textbook poses this as a puzzle: Jamuna has a paper circle and wants to find its centre. Amina’s trick is to fold it in half, unfold, then fold it in half a different way. Each crease is a diameter, so both creases pass through the centre — and two straight lines cross at exactly one point. That point is the centre. (You will meet the grown-up version of this trick in Section 3.2, where the folds become perpendicular bisectors of chords.)"]]]
+],
+"checks":[{"id":"§1 diameter = 2r","expr":"2*7","expect":14,"note":"vocabulary sanity"}]}

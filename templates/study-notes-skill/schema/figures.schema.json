@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "study-notes figures",
+  "type": "object",
+  "required": ["figures"],
+  "properties": {
+    "figures": { "type": "array", "items": { "$ref": "#/definitions/figure" } }
+  },
+  "definitions": {
+    "figure": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id":      { "type": "string", "description": "output filename stem; must match the figure block id in content.json" },
+        "script":  { "type": "string", "description": "ESCAPE HATCH: run this python file instead of rendering declaratively. For genuinely bespoke figures (concept maps, cheat-sheet grids)." },
+        "size":    { "type": "array", "minItems": 2, "maxItems": 2 },
+        "xlim":    { "type": "array", "minItems": 2, "maxItems": 2 },
+        "ylim":    { "type": "array", "minItems": 2, "maxItems": 2 },
+        "title":   { "type": "string" },
+        "circles": { "type": "array", "items": {
+            "type": "object", "required": ["id"],
+            "properties": { "id": { "type": "string" }, "at": { "type": "array" },
+                            "r": { "type": "number" }, "color": { "type": "string" },
+                            "ls": { "type": "string" }, "lw": { "type": "number" } } } },
+        "points": {
+          "type": "object",
+          "description": "Every point is SOLVED, never typed as a coordinate guessed by eye. Constructors: on/deg, foot, mid, along, inter, reflect, tangent, secant, circum, incenter, offset. A literal [x,y] is allowed only for genuinely free points such as a centre.",
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "array", "minItems": 2, "maxItems": 2 },
+              { "type": "object", "properties": {
+                  "at": { "type": "array" },
+                  "on": { "type": "string" }, "deg": { "type": "number" },
+                  "foot": { "type": "array", "minItems": 3, "maxItems": 3 },
+                  "mid": { "type": "array", "minItems": 2, "maxItems": 2 },
+                  "along": { "type": "array" }, "t": { "type": "number" },
+                  "inter": { "type": "array", "minItems": 4, "maxItems": 4 },
+                  "reflect": { "type": "array", "minItems": 3, "maxItems": 3 },
+                  "tangent": { "type": "array", "minItems": 2, "maxItems": 2 },
+                  "secant": { "type": "array", "minItems": 3, "maxItems": 3 },
+                  "circum": { "type": "array", "minItems": 3, "maxItems": 3 },
+                  "incenter": { "type": "array", "minItems": 3, "maxItems": 3 },
+                  "offset": { "type": "string" }, "dx": { "type": "number" }, "dy": { "type": "number" },
+                  "pick": { "type": "integer", "description": "which of two solutions (tangent/secant)" } } }
+            ]
+          }
+        },
+        "draw": { "type": "array", "items": { "type": "object" },
+                  "description": "seg | ray | poly | right | tick | angle | arcband | wedge | arrow | circle" },
+        "labels": {
+          "description": "\"auto\" labels every point with its own name. Positions are chosen by collision scoring - never hand-tuned with dx/dy.",
+          "oneOf": [ { "const": "auto" }, { "type": "object", "additionalProperties": {
+            "type": "object", "properties": {
+              "text": { "type": "string" }, "color": { "type": "string" },
+              "size": { "type": "number" }, "r": { "type": "number" },
+              "prefer": { "type": "array", "items": { "type": "number" },
+                          "description": "compass degrees to try first, e.g. [90] for above" },
+              "hide": { "type": "boolean" }, "dot": { "type": "boolean" } } } } ]
+        },
+        "callouts": { "type": "array", "items": {
+            "type": "object", "required": ["tip", "at", "text"] } },
+        "notes": { "type": "array", "items": {
+            "type": "object", "required": ["at", "text"] } }
+      }
+    }
+  }
+}
